@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ordem na Casa — Finanças de Paulo & Liuda</title>
+  <meta name="theme-color" content="#123f2a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ordem na Casa" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #123f2a;
+      --primary-light: #1b5a3d;
+      --accent: #c8a24a;
+      --accent-dark: #a68232;
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --text: #1b241f;
+      --muted: #647069;
+      --border: #e1e5e2;
+      --danger: #b83b3b;
+      --success: #1f7a4c;
+      --warning: #c88a1e;
+      --shadow: 0 4px 16px rgba(18, 63, 42, 0.08);
+      --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1713;
+      --surface: #18231d;
+      --text: #eef2ef;
+      --muted: #9aa7a0;
+      --border: #2a3a31;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 16px 18px 18px; position: sticky; top: 0; z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.12); border: 1.5px solid var(--accent); display: grid; place-items: center; font-size: 20px; }
+    .brand h1 { font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .brand p { font-size: 12px; opacity: 0.85; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; width: 36px; height: 36px; border-radius: 10px; font-size: 16px; cursor: pointer; display: grid; place-items: center; }
+    .install-banner {
+      display: none; margin-top: 12px; background: rgba(200, 162, 74, 0.2); border: 1px solid var(--accent);
+      border-radius: 12px; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .install-banner span { font-size: 12.5px; }
+    .btn-install { background: var(--accent); color: #12291e; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+
+    main { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary), #1d573b);
+      color: #fff; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .hero-label { font-size: 13px; opacity: 0.85; }
+    .hero-value { font-size: 30px; font-weight: 800; margin: 6px 0 10px; letter-spacing: -0.5px; }
+    .hero-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; opacity: 0.92; }
+    .hero-btn { background: var(--accent); color: #12291e; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .stat-title { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 20px; font-weight: 800; margin: 6px 0; }
+    .stat-val.in { color: var(--success); }
+    .stat-val.out { color: var(--danger); }
+    .stat-val.gold { color: var(--accent-dark); }
+    .stat-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    h2.sec-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+    .badge.paid { background: rgba(31,122,76,0.14); color: var(--success); }
+    .badge.pending { background: rgba(200,138,30,0.16); color: var(--warning); }
+    .badge.exempt { background: rgba(100,112,105,0.16); color: var(--muted); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #12291e; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(184,59,59,0.12); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; border-radius: 8px; }
+
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-info h4 { font-size: 14px; font-weight: 600; }
+    .item-info p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .item-amt { font-size: 14px; font-weight: 700; }
+    .item-amt.in { color: var(--success); }
+    .item-amt.out { color: var(--danger); }
+
+    .progress-bar { height: 9px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; background: var(--primary); }
+    .progress-fill.warn { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+    .progress-fill.gold { background: var(--accent); }
+
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-bar select { flex: 1; min-width: 110px; padding: 8px; font-size: 13px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; padding: 4px 2px;
+    }
+    .nav-btn span.ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+    [data-theme="dark"] .nav-btn.active { color: var(--accent); }
+
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 8px; }
+    .alert-box { background: rgba(200,138,30,0.12); border-left: 4px solid var(--warning); padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🏠</div>
+        <div>
+          <h1>Ordem na Casa</h1>
+          <p id="coupleSubtitle">Paulo & Liuda</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="Alternar tema">🌙</button>
+      </div>
+    </div>
+    <div class="install-banner" id="installBanner">
+      <span>📲 Instale o <strong>Ordem na Casa</strong> na tela inicial do celular!</span>
+      <button class="btn-install" id="installBtn">Instalar App</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="tab-home" class="tab-view active">
+      <div class="hero-card">
+        <div class="hero-label">Saldo consolidado da casa</div>
+        <div class="hero-value" id="homeSaldo">R$ 0,00</div>
+        <div class="hero-row">
+          <span id="homeSobra">Livre após pagas e pendentes: R$ 0,00</span>
+          <button class="hero-btn" onclick="switchTab('lancamentos')">+ Novo Lançamento</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-title">Entradas do mês</div>
+          <div class="stat-val in" id="homeEntradas">R$ 0,00</div>
+          <div class="stat-sub" id="homeEntradasDet">Paulo: R$ 0,00<br>Liuda: R$ 0,00</div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-title">Saídas do mês</div>
+          <div class="stat-val out" id="homeSaidas">R$ 0,00</div>
+          <div class="stat-sub" id="homeSaidasDet">Pagas: R$ 0,00<br>Pendentes: R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px">
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-title">Total em Metas</div>
+          <div class="stat-val gold" id="homeMetas">R$ 0,00</div>
+          <div class="stat-sub">Guardado para sonhos</div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-title">Dívidas Pendentes</div>
+          <div class="stat-val out" id="homeDividas">R$ 0,00</div>
+          <div class="stat-sub">Saldo restante a quitar</div>
+        </div>
+      </div>
+
+      <div id="alertsArea" style="margin-top:14px"></div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 class="sec-title">Últimos lançamentos</h2>
+        <div id="homeRecent"></div>
+      </div>
+    </section>
+
+    <!-- LANÇAMENTOS -->
+    <section id="tab-lancamentos" class="tab-view">
+      <div class="card">
+        <h2 class="sec-title">Novo Lançamento</h2>
+        <form id="txForm">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Descrição</label>
+              <input type="text" id="txDesc" placeholder="Ex: Salário, Aluguel, Mercado..." required />
+            </div>
+            <div class="form-group">
+              <label>Valor (R$)</label>
+              <input type="number" step="0.01" min="0.01" id="txVal" placeholder="0,00" required />
+            </div>
+            <div class="form-group">
+              <label>Tipo</label>
+              <select id="txType">
+                <option value="entrada">Entrada (+)</option>
+                <option value="saida" selected>Saída (-)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Quem</label>
+              <select id="txPerson"></select>
+            </div>
+            <div class="form-group">
+              <label>Categoria</label>
+              <select id="txCat">
+                <option value="Salário / Renda">Salário / Renda</option>
+                <option value="Aluguel">Aluguel</option>
+                <option value="Mercado / Feira">Mercado / Feira</option>
+                <option value="Água">Água</option>
+                <option value="Luz">Luz</option>
+                <option value="Internet / Celular">Internet / Celular</option>
+                <option value="Escola / Cursos">Escola / Cursos</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Dívidas">Dívidas</option>
+                <option value="Casa / Móveis">Casa / Móveis</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Data</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="txStatus">
+                <option value="pago">Pago / Recebido</option>
+                <option value="pendente">Pendente</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Salvar Lançamento</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Histórico</h2>
+        <div class="filter-bar">
+          <select id="fltPerson" onchange="renderTransactions()"></select>
+          <select id="fltType" onchange="renderTransactions()">
+            <option value="todos">Todos os tipos</option>
+            <option value="entrada">Entradas</option>
+            <option value="saida">Saídas</option>
+          </select>
+          <select id="fltStatus" onchange="renderTransactions()">
+            <option value="todos">Todos status</option>
+            <option value="pago">Pago</option>
+            <option value="pendente">Pendente</option>
+          </select>
+        </div>
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <!-- ORÇAMENTO -->
+    <section id="tab-orcamento" class="tab-view">
+      <div class="card">
+        <h2 class="sec-title">Orçamento & Divisão da Casa</h2>
+        <p class="stat-sub" style="margin-bottom:12px">Defina o limite mensal de cada categoria. Água e Luz vêm marcados como isentos por enquanto.</p>
+        <div id="budgetList"></div>
+      </div>
+    </section>
+
+    <!-- METAS & DÍVIDAS -->
+    <section id="tab-metas" class="tab-view">
+      <div class="card">
+        <h2 class="sec-title">Metas & Sonhos</h2>
+        <div id="goalsList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Contas & Dívidas</h2>
+        <form id="debtForm" style="margin-bottom:14px">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Nome da conta / dívida</label>
+              <input type="text" id="debtName" placeholder="Ex: Cartão, Curso, Empréstimo" required />
+            </div>
+            <div class="form-group">
+              <label>Valor da parcela (R$)</label>
+              <input type="number" step="0.01" min="0.01" id="debtParcelVal" required />
+            </div>
+            <div class="form-group">
+              <label>Total de parcelas</label>
+              <input type="number" min="1" id="debtTotal" value="1" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">+ Adicionar Dívida</button>
+        </form>
+        <div id="debtsList"></div>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES -->
+    <section id="tab-config" class="tab-view">
+      <div class="card">
+        <h2 class="sec-title">Nomes do Casal</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pessoa 1</label>
+            <input type="text" id="cfgName1" />
+          </div>
+          <div class="form-group">
+            <label>Pessoa 2</label>
+            <input type="text" id="cfgName2" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveNames()">Salvar Nomes</button>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Backup dos Dados</h2>
+        <p class="stat-sub" style="margin-bottom:10px">Exporte um arquivo JSON para guardar ou mandar para o celular da Liuda importar.</p>
+        <div class="grid-2" style="margin-bottom:0">
+          <button class="btn btn-accent" onclick="exportBackup()">Exportar Backup</button>
+          <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">Importar Backup</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">Zona de Cuidado</h2>
+        <button class="btn btn-danger" onclick="resetAll()">Apagar todos os dados</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Início</button>
+    <button class="nav-btn" data-tab="lancamentos" onclick="switchTab('lancamentos')"><span class="ico">💸</span>Lançar</button>
+    <button class="nav-btn" data-tab="orcamento" onclick="switchTab('orcamento')"><span class="ico">📊</span>Orçamento</button>
+    <button class="nav-btn" data-tab="metas" onclick="switchTab('metas')"><span class="ico">🎯</span>Metas</button>
+    <button class="nav-btn" data-tab="config" onclick="switchTab('config')"><span class="ico">⚙️</span>Ajustes</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'ordem_na_casa_data_v2';
+    const defaultState = {
+      name1: 'Paulo',
+      name2: 'Liuda',
+      theme: 'light',
+      transactions: [],
+      budgets: [
+        { cat: 'Aluguel', limit: 800, exempt: false },
+        { cat: 'Mercado / Feira', limit: 900, exempt: false },
+        { cat: 'Água', limit: 0, exempt: true },
+        { cat: 'Luz', limit: 0, exempt: true },
+        { cat: 'Internet / Celular', limit: 120, exempt: false },
+        { cat: 'Escola / Cursos', limit: 300, exempt: false },
+        { cat: 'Transporte', limit: 250, exempt: false },
+        { cat: 'Casa / Móveis', limit: 200, exempt: false },
+        { cat: 'Dívidas', limit: 300, exempt: false },
+        { cat: 'Lazer', limit: 150, exempt: false }
+      ],
+      goals: [
+        { id: 1, title: 'Comprar Carro', target: 25000, saved: 0, icon: '🚗' },
+        { id: 2, title: 'Coisas da Casa / Móveis', target: 5000, saved: 0, icon: '🛋️' },
+        { id: 3, title: 'Quitar Dívidas', target: 3000, saved: 0, icon: '💳' },
+        { id: 4, title: 'Escola / Cursos', target: 2400, saved: 0, icon: '🎓' },
+        { id: 5, title: 'Reserva de Emergência', target: 6000, saved: 0, icon: '🛡️' }
+      ],
+      debts: []
+    };
+
+    let state = loadState();
+    let deferredPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+    function brl(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeToggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncPersonSelects() {
+      document.getElementById('coupleSubtitle').textContent = `${state.name1} & ${state.name2}`;
+      document.getElementById('cfgName1').value = state.name1;
+      document.getElementById('cfgName2').value = state.name2;
+
+      const txPerson = document.getElementById('txPerson');
+      const curP = txPerson.value;
+      txPerson.innerHTML = `<option value="${state.name1}">${state.name1}</option><option value="${state.name2}">${state.name2}</option><option value="Casa">Casa (Ambos)</option>`;
+      if (curP) txPerson.value = curP;
+
+      const fltPerson = document.getElementById('fltPerson');
+      const curF = fltPerson.value;
+      fltPerson.innerHTML = `<option value="todos">Todos</option><option value="${state.name1}">${state.name1}</option><option value="${state.name2}">${state.name2}</option><option value="Casa">Casa</option>`;
+      if (curF) fltPerson.value = curF;
+    }
+
+    function saveNames() {
+      const n1 = document.getElementById('cfgName1').value.trim();
+      const n2 = document.getElementById('cfgName2').value.trim();
+      if (n1) state.name1 = n1;
+      if (n2) state.name2 = n2;
+      saveState();
+      alert('Nomes atualizados!');
+    }
+
+    document.getElementById('txDate').valueAsDate = new Date();
+    document.getElementById('txForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.transactions.unshift({
+        id: Date.now(),
+        desc: document.getElementById('txDesc').value.trim(),
+        value: parseFloat(document.getElementById('txVal').value),
+        type: document.getElementById('txType').value,
+        person: document.getElementById('txPerson').value,
+        cat: document.getElementById('txCat').value,
+        date: document.getElementById('txDate').value,
+        status: document.getElementById('txStatus').value
+      });
+      e.target.reset();
+      document.getElementById('txDate').valueAsDate = new Date();
+      saveState();
+    });
+
+    function toggleTxStatus(id) {
+      const t = state.transactions.find(x => x.id === id);
+      if (t) {
+        t.status = t.status === 'pago' ? 'pendente' : 'pago';
+        saveState();
+      }
+    }
+    function deleteTx(id) {
+      if (confirm('Excluir este lançamento?')) {
+        state.transactions = state.transactions.filter(x => x.id !== id);
+        saveState();
+      }
+    }
+
+    function renderHome() {
+      const in1 = state.transactions.filter(t => t.type === 'entrada' && t.person === state.name1).reduce((a,b) => a+b.value, 0);
+      const in2 = state.transactions.filter(t => t.type === 'entrada' && t.person === state.name2).reduce((a,b) => a+b.value, 0);
+      const inCasa = state.transactions.filter(t => t.type === 'entrada' && t.person === 'Casa').reduce((a,b) => a+b.value, 0);
+      const totalIn = in1 + in2 + inCasa;
+
+      const outPaid = state.transactions.filter(t => t.type === 'saida' && t.status === 'pago').reduce((a,b) => a+b.value, 0);
+      const outPend = state.transactions.filter(t => t.type === 'saida' && t.status === 'pendente').reduce((a,b) => a+b.value, 0);
+      const totalOut = outPaid + outPend;
+
+      const saldo = totalIn - outPaid;
+      const sobra = totalIn - totalOut;
+      const metasSaved = state.goals.reduce((a,g) => a+g.saved, 0);
+      const debtsLeft = state.debts.reduce((a,d) => a + ((d.total - d.paid) * d.parcelVal), 0);
+
+      document.getElementById('homeSaldo').textContent = brl(saldo);
+      document.getElementById('homeSobra').textContent = `Livre após pagas e pendentes: ${brl(sobra)}`;
+      document.getElementById('homeEntradas').textContent = brl(totalIn);
+      document.getElementById('homeEntradasDet').innerHTML = `${state.name1}: ${brl(in1)}<br>${state.name2}: ${brl(in2)}`;
+      document.getElementById('homeSaidas').textContent = brl(totalOut);
+      document.getElementById('homeSaidasDet').innerHTML = `Pagas: ${brl(outPaid)}<br>Pendentes: ${brl(outPend)}`;
+      document.getElementById('homeMetas').textContent = brl(metasSaved);
+      document.getElementById('homeDividas').textContent = brl(debtsLeft);
+
+      const alertsArea = document.getElementById('alertsArea');
+      alertsArea.innerHTML = '';
+      if (sobra < 0) {
+        alertsArea.innerHTML += `<div class="alert-box">⚠️ Atenção: as saídas (pagas + pendentes) estão ${brl(Math.abs(sobra))} acima das entradas.</div>`;
+      }
+      if (outPend > 0) {
+        alertsArea.innerHTML += `<div class="alert-box">📌 Você tem ${brl(outPend)} em contas pendentes para pagar.</div>`;
+      }
+
+      const recent = document.getElementById('homeRecent');
+      if (state.transactions.length === 0) {
+        recent.innerHTML = `<div class="empty">Nenhum lançamento ainda. Toque em "+ Novo Lançamento" para começar!</div>`;
+      } else {
+        recent.innerHTML = state.transactions.slice(0, 5).map(t => `
+          <div class="list-item">
+            <div class="item-info">
+              <h4>${t.desc}</h4>
+              <p>${t.cat} • ${t.person} • ${t.date.split('-').reverse().join('/')}</p>
+            </div>
+            <div class="item-right">
+              <span class="item-amt ${t.type === 'entrada' ? 'in' : 'out'}">${t.type === 'entrada' ? '+' : '-'} ${brl(t.value)}</span>
+              <span class="badge ${t.status === 'pago' ? 'paid' : 'pending'}">${t.status === 'pago' ? 'Pago' : 'Pendente'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderTransactions() {
+      const fp = document.getElementById('fltPerson').value;
+      const ft = document.getElementById('fltType').value;
+      const fs = document.getElementById('fltStatus').value;
+      const list = state.transactions.filter(t =>
+        (fp === 'todos' || t.person === fp) &&
+        (ft === 'todos' || t.type === ft) &&
+        (fs === 'todos' || t.status === fs)
+      );
+      const el = document.getElementById('txList');
+      if (list.length === 0) {
+        el.innerHTML = `<div class="empty">Nenhum lançamento encontrado.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(t => `
+        <div class="list-item">
+          <div class="item-info">
+            <h4>${t.desc}</h4>
+            <p>${t.cat} • ${t.person} • ${t.date.split('-').reverse().join('/')}</p>
+          </div>
+          <div class="item-right">
+            <span class="item-amt ${t.type === 'entrada' ? 'in' : 'out'}">${t.type === 'entrada' ? '+' : '-'} ${brl(t.value)}</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-outline btn-sm" onclick="toggleTxStatus(${t.id})">${t.status === 'pago' ? '✅ Pago' : '⏳ Pagar'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTx(${t.id})">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBudgets() {
+      const el = document.getElementById('budgetList');
+      el.innerHTML = state.budgets.map((b, idx) => {
+        const spent = state.transactions.filter(t => t.type === 'saida' && t.cat === b.cat).reduce((a,t) => a+t.value, 0);
+        const pct = b.limit > 0 ? Math.min(100, Math.round((spent / b.limit) * 100)) : 0;
+        const barClass = pct >= 100 ? 'danger' : pct >= 80 ? 'warn' : '';
+        return `
+          <div class="list-item" style="flex-direction:column;align-items:stretch">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>${b.cat}</strong>
+              ${b.exempt ? '<span class="badge exempt">Isento por enquanto</span>' : `<span style="font-size:12px">${brl(spent)} / ${brl(b.limit)}</span>`}
+            </div>
+            ${b.exempt ? '' : `<div class="progress-bar"><div class="progress-fill ${barClass}" style="width:${pct}%"></div></div>`}
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+              <input type="number" step="10" value="${b.limit}" style="padding:6px 8px;font-size:13px;max-width:130px" onchange="updateBudget(${idx}, this.value)" ${b.exempt ? 'disabled' : ''} />
+              <button class="btn btn-outline btn-sm" onclick="toggleExempt(${idx})">${b.exempt ? 'Ativar cobrança' : 'Marcar isento'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function updateBudget(idx, val) {
+      state.budgets[idx].limit = Math.max(0, parseFloat(val) || 0);
+      saveState();
+    }
+    function toggleExempt(idx) {
+      state.budgets[idx].exempt = !state.budgets[idx].exempt;
+      saveState();
+    }
+
+    function renderGoals() {
+      const el = document.getElementById('goalsList');
+      el.innerHTML = state.goals.map(g => {
+        const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+        return `
+          <div class="list-item" style="flex-direction:column;align-items:stretch">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${g.icon} ${g.title}</strong>
+              <span style="font-size:12px;font-weight:700">${pct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill gold" style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)">
+              <span>${brl(g.saved)} de ${brl(g.target)}</span>
+              <button class="btn btn-accent btn-sm" onclick="addGoalMoney(${g.id})">+ Guardar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function addGoalMoney(id) {
+      const val = prompt('Quanto deseja guardar nesta meta? (R$)');
+      const num = parseFloat((val || '').replace(',', '.'));
+      if (!num || num <= 0) return;
+      const g = state.goals.find(x => x.id === id);
+      if (g) {
+        g.saved += num;
+        saveState();
+      }
+    }
+
+    document.getElementById('debtForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.debts.push({
+        id: Date.now(),
+        name: document.getElementById('debtName').value.trim(),
+        parcelVal: parseFloat(document.getElementById('debtParcelVal').value),
+        total: parseInt(document.getElementById('debtTotal').value, 10),
+        paid: 0
+      });
+      e.target.reset();
+      document.getElementById('debtTotal').value = 1;
+      saveState();
+    });
+    function payDebt(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d || d.paid >= d.total) return;
+      d.paid += 1;
+      state.transactions.unshift({
+        id: Date.now(),
+        desc: `Parcela ${d.paid}/${d.total} — ${d.name}`,
+        value: d.parcelVal,
+        type: 'saida',
+        person: 'Casa',
+        cat: 'Dívidas',
+        date: new Date().toISOString().slice(0, 10),
+        status: 'pago'
+      });
+      saveState();
+    }
+    function deleteDebt(id) {
+      if (confirm('Excluir esta dívida?')) {
+        state.debts = state.debts.filter(x => x.id !== id);
+        saveState();
+      }
+    }
+    function renderDebts() {
+      const el = document.getElementById('debtsList');
+      if (state.debts.length === 0) {
+        el.innerHTML = `<div class="empty">Nenhuma dívida cadastrada.</div>`;
+        return;
+      }
+      el.innerHTML = state.debts.map(d => {
+        const pct = Math.round((d.paid / d.total) * 100);
+        return `
+          <div class="list-item" style="flex-direction:column;align-items:stretch">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${d.name} (${d.paid}/${d.total})</strong>
+              <span style="font-size:12px">${brl(d.parcelVal)}/mês</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="stat-sub">Restante: ${brl((d.total - d.paid) * d.parcelVal)}</span>
+              <div style="display:flex;gap:6px">
+                ${d.paid < d.total ? `<button class="btn btn-primary btn-sm" onclick="payDebt(${d.id})">Pagar Parcela</button>` : '<span class="badge paid">Quitada</span>'}
+                <button class="btn btn-danger btn-sm" onclick="deleteDebt(${d.id})">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-ordem-na-casa-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...structuredClone(defaultState), ...JSON.parse(reader.result) };
+          saveState();
+          applyTheme();
+          alert('Backup importado com sucesso!');
+        } catch {
+          alert('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+    function resetAll() {
+      if (confirm('Tem certeza que deseja apagar todos os dados?')) {
+        state = structuredClone(defaultState);
+        saveState();
+        applyTheme();
+      }
+    }
+
+    function renderAll() {
+      syncPersonSelects();
+      renderHome();
+      renderTransactions();
+      renderBudgets();
+      renderGoals();
+      renderDebts();
+    }
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'flex';
+    });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    });
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
